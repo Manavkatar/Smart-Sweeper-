@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Sweeper - Control Panel</title>
+    <meta name="description" content="Smart Sweeper SS companion app - Control your Bluetooth-connected sweeper with fatigue detection, follow mode, and live sensor data.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: hsl(225, 25%, 8%);
+            --foreground: hsl(210, 20%, 98%);
+            --card: hsl(225, 20%, 12%);
+            --card-foreground: hsl(210, 20%, 98%);
+            --primary: hsl(168, 84%, 45%);
+            --primary-foreground: hsl(225, 25%, 8%);
+            --secondary: hsl(225, 18%, 18%);
+            --secondary-foreground: hsl(210, 20%, 92%);
+            --muted: hsl(225, 15%, 16%);
+            --muted-foreground: hsl(220, 12%, 50%);
+            --accent: hsl(260, 70%, 60%);
+            --success: hsl(152, 75%, 45%);
+            --warning: hsl(42, 95%, 55%);
+            --info: hsl(200, 85%, 55%);
+            --destructive: hsl(0, 75%, 55%);
+            --border: hsl(225, 15%, 20%);
+            --cyan: hsl(185, 85%, 50%);
+            --pink: hsl(330, 85%, 60%);
+            --orange: hsl(25, 95%, 55%);
+            --radius: 1rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--background);
+            color: var(--foreground);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Animations */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(45, 200, 170, 0.3); }
+            50% { box-shadow: 0 0 50px rgba(45, 200, 170, 0.6); }
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fade-in-scale {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.15); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.15); }
+            70% { transform: scale(1); }
+        }
+
+        @keyframes data-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slide-up {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .animate-fade-in-up { animation: fade-in-up 0.5s ease-out forwards; }
+        .animate-fade-in-scale { animation: fade-in-scale 0.4s ease-out forwards; }
+        .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        .animate-heartbeat { animation: heartbeat 1.5s ease-in-out infinite; }
+        .animate-data-pulse { animation: data-pulse 2s ease-in-out infinite; }
+        .animate-spin { animation: spin 1s linear infinite; }
+
+        /* Glass Card */
+        .glass-card {
+            background: linear-gradient(145deg, hsl(225, 20%, 14%) 0%, hsl(225, 20%, 10%) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+        }
+
+        .glass-card-glow {
+            background: linear-gradient(145deg, hsl(225, 20%, 14%) 0%, hsl(225, 20%, 10%) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            box-shadow: 0 20px 50px -12px rgba(10, 12, 20, 0.5);
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(20, 22, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+        }
+
+        .header-content {
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary-foreground);
+            box-shadow: 0 4px 15px rgba(45, 200, 170, 0.3);
+        }
+
+        .logo-dot {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 12px;
+            height: 12px;
+            background: var(--success);
+            border: 2px solid var(--background);
+            border-radius: 50%;
+            display: none;
+        }
+
+        .logo-dot.active {
+            display: block;
+            animation: data-pulse 2s ease-in-out infinite;
+        }
+
+        .logo-text h1 {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        .sparkle {
+            color: var(--primary);
+            display: none;
+        }
+
+        .sparkle.active {
+            display: inline;
+            animation: data-pulse 2s ease-in-out infinite;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: transparent;
+            border: none;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .icon-btn:hover {
+            background: var(--secondary);
+            color: var(--foreground);
+        }
+
+        .icon-btn:hover svg:last-child {
+            transform: rotate(90deg);
+        }
+
+        /* Main */
+        main {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        /* Background glow */
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(45, 200, 170, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Connection Section */
+        .connection-section {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .connection-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.5s;
+            border: 1px solid transparent;
+        }
+
+        .connection-status.disconnected {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--muted-foreground);
+            border-color: var(--border);
+        }
+
+        .connection-status.connected {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .connection-status .icon-wrapper {
+            position: relative;
+        }
+
+        .connection-status .live-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            display: none;
+        }
+
+        .connection-status.connected .live-dot {
+            display: block;
+            animation: data-pulse 2s ease-in-out infinite;
+        }
+
+        .signal-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+        }
+
+        .signal-bar {
+            width: 4px;
+            border-radius: 2px;
+            background: var(--success);
+            opacity: 0.2;
+            transition: all 0.3s;
+        }
+
+        .signal-bar.active {
+            opacity: 1;
+        }
+
+        .battery-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 0.875rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 9999px;
+            transition: all 0.3s;
+        }
+
+        .battery-indicator.high { 
+            color: var(--success); 
+            background: rgba(34, 197, 94, 0.1);
+        }
+        .battery-indicator.medium { 
+            color: var(--warning); 
+            background: rgba(251, 191, 36, 0.1);
+        }
+        .battery-indicator.low { 
+            color: var(--destructive); 
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .bluetooth-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+        }
+
+        .bluetooth-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .bluetooth-icon-wrapper {
+            padding: 0.625rem;
+            border-radius: 8px;
+            background: var(--secondary);
+            transition: all 0.3s;
+        }
+
+        .bluetooth-icon-wrapper.active {
+            background: rgba(45, 200, 170, 0.2);
+        }
+
+        .bluetooth-icon-wrapper svg {
+            color: var(--muted-foreground);
+            transition: color 0.3s;
+        }
+
+        .bluetooth-icon-wrapper.active svg {
+            color: var(--primary);
+        }
+
+        .bluetooth-info p {
+            font-weight: 500;
+        }
+
+        .bluetooth-info span {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            width: 48px;
+            height: 28px;
+            background: var(--muted);
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+            box-shadow: 0 0 20px rgba(45, 200, 170, 0.4);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--foreground);
+            border-radius: 50%;
+            top: 4px;
+            left: 4px;
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--muted-foreground);
+            margin-bottom: 0.75rem;
+            padding-left: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title .live-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted-foreground);
+            transition: background 0.3s;
+        }
+
+        .section-title .live-indicator.active {
+            background: var(--success);
+            animation: data-pulse 2s ease-in-out infinite;
+        }
+
+        /* Sensor Grid */
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .sensor-card {
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            transition: all 0.3s;
+        }
+
+        .sensor-card:hover {
+            transform: scale(1.05);
+        }
+
+        .sensor-icon {
+            padding: 0.5rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sensor-label {
+            font-size: 10px;
+            color: var(--muted-foreground);
+            text-align: center;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sensor-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        /* Follow Mode */
+        .follow-mode-section {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .follow-mode-glow {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(45, 200, 170, 0.1) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .follow-mode-glow.active {
+            opacity: 1;
+            animation: data-pulse 2s ease-in-out infinite;
+        }
+
+        .follow-mode-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .follow-mode-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .follow-mode-icon-wrapper {
+            position: relative;
+        }
+
+        .follow-mode-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s;
+        }
+
+        .follow-mode-icon.inactive {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted-foreground);
+        }
+
+        .follow-mode-icon.active {
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            color: var(--primary-foreground);
+        }
+
+        .follow-mode-icon.active svg {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            border: 2px solid var(--primary);
+            opacity: 0;
+        }
+
+        .pulse-ring.active {
+            animation: pulse-ring 1.5s ease-out infinite;
+        }
+
+        .radio-icon {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            color: var(--primary);
+            display: none;
+        }
+
+        .radio-icon.active {
+            display: block;
+            animation: data-pulse 2s ease-in-out infinite;
+        }
+
+        .follow-mode-text h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .follow-mode-text p {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+            transition: color 0.3s;
+        }
+
+        .follow-mode-text p.active {
+            color: var(--primary);
+        }
+
+        .play-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s;
+        }
+
+        .play-btn.inactive {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--foreground);
+        }
+
+        .play-btn.inactive:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.05);
+        }
+
+        .play-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            color: var(--primary-foreground);
+            box-shadow: 0 0 30px rgba(45, 200, 170, 0.4);
+        }
+
+        .play-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .play-btn:disabled:hover {
+            transform: none;
+        }
+
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+
+        .slider-header span:first-child {
+            color: var(--muted-foreground);
+        }
+
+        .slider-header .value {
+            font-weight: 600;
+            padding: 0.125rem 0.5rem;
+            border-radius: 6px;
+            background: rgba(45, 200, 170, 0.1);
+            color: var(--primary);
+        }
+
+        .slider-header .value.disabled {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted-foreground);
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--foreground);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .slider:disabled {
+            opacity: 0.4;
+        }
+
+        .slider:disabled::-webkit-slider-thumb {
+            cursor: not-allowed;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        /* Fatigue Monitor */
+        .fatigue-section {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.5s;
+        }
+
+        .fatigue-section.warning {
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .fatigue-warning-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(239, 68, 68, 0.05);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .fatigue-warning-overlay.active {
+            opacity: 1;
+            animation: data-pulse 2s ease-in-out infinite;
+        }
+
+        .fatigue-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .fatigue-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .fatigue-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s;
+        }
+
+        .fatigue-icon.low {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .fatigue-icon.moderate {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning);
+        }
+
+        .fatigue-icon.high {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--destructive);
+        }
+
+        .fatigue-text h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .fatigue-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .fatigue-status.low { color: var(--success); }
+        .fatigue-status.moderate { color: var(--warning); }
+        .fatigue-status.high { color: var(--destructive); }
+
+        .fatigue-warning-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.1);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fatigue-warning-icon.active {
+            display: flex;
+        }
+
+        .fatigue-warning-icon svg {
+            color: var(--destructive);
+            animation: float 1s ease-in-out infinite;
+        }
+
+        .progress-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+
+        .progress-header span:first-child {
+            color: var(--muted-foreground);
+        }
+
+        .progress-header span:last-child {
+            font-weight: 700;
+        }
+
+        .progress-bar-wrapper {
+            position: relative;
+            height: 12px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--secondary);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.5s, background 0.3s;
+            border-radius: 6px;
+        }
+
+        .progress-fill.low {
+            background: linear-gradient(90deg, var(--success), var(--cyan));
+        }
+
+        .progress-fill.moderate {
+            background: linear-gradient(90deg, var(--warning), var(--orange));
+        }
+
+        .progress-fill.high {
+            background: linear-gradient(90deg, var(--destructive), var(--pink));
+        }
+
+        .progress-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 12px;
+            border-radius: 6px;
+            opacity: 0.4;
+            filter: blur(4px);
+            transition: all 0.5s;
+        }
+
+        .fatigue-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            transition: background 0.3s;
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        .stat-card .stat-value {
+            font-weight: 700;
+        }
+
+        .fatigue-recommendation {
+            padding: 0.75rem;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .fatigue-recommendation.moderate {
+            display: block;
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        .fatigue-recommendation.high {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--destructive);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .status-card {
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: transform 0.3s;
+        }
+
+        .status-card:hover {
+            transform: scale(1.02);
+        }
+
+        .status-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s;
+        }
+
+        .status-card:hover .status-card-icon {
+            transform: scale(1.1);
+        }
+
+        .status-card-icon.warning {
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--warning);
+        }
+
+        .status-card-icon.info {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--info);
+        }
+
+        .status-card .label {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        .status-card .value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .status-card .value.warning {
+            color: var(--warning);
+        }
+
+        .status-card .value.info {
+            color: var(--info);
+        }
+
+        .status-card .unit {
+            font-size: 0.875rem;
+            font-weight: 400;
+            margin-left: 0.25rem;
+            opacity: 0.7;
+        }
+
+        /* Features List */
+        .features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .feature-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, rgba(45, 200, 170, 0.2), rgba(45, 200, 170, 0.05));
+            color: var(--primary);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.05);
+        }
+
+        .feature-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .feature-title {
+            font-weight: 500;
+        }
+
+        .feature-desc {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .feature-status {
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 0.25rem;
+        }
+
+        .feature-status.primary { color: var(--primary); }
+        .feature-status.success { color: var(--success); }
+        .feature-status.warning { color: var(--warning); }
+        .feature-status.muted { color: var(--muted-foreground); }
+
+        .feature-arrow {
+            color: var(--muted-foreground);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover .feature-arrow {
+            transform: translateX(4px);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+            padding: 1rem;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border-radius: 24px 24px 16px 16px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header .feature-icon {
+            width: 48px;
+            height: 48px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .modal-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .modal-row-info p {
+            font-weight: 500;
+        }
+
+        .modal-row-info span {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        .modal-status {
+            padding: 0.75rem;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .modal-status.success {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .modal-status.warning {
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        .modal-status.neutral {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--muted-foreground);
+        }
+
+        .compartment-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .compartment-item .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+        }
+
+        .compartment-item .dot.primary { background: var(--primary); }
+        .compartment-item .dot.success { background: var(--success); }
+        .compartment-item .dot.muted { background: var(--muted-foreground); }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .tool-slot {
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tool-slot.filled {
+            background: rgba(45, 200, 170, 0.1);
+            border: 1px solid rgba(45, 200, 170, 0.3);
+        }
+
+        .tool-slot.filled p {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .tool-slot.empty {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+        }
+
+        .tool-slot.empty p {
+            color: var(--muted-foreground);
+        }
+
+        .tool-slot span {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        .safety-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.875rem;
+            border-radius: 12px;
+        }
+
+        .safety-item.ok {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .safety-item.warning {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        .safety-item.warning span:first-child {
+            color: var(--warning);
+        }
+
+        .safety-item span:last-child {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .safety-item.ok span:last-child {
+            color: var(--success);
+        }
+
+        .safety-item.warning span:last-child {
+            color: var(--warning);
+        }
+
+        .modal-note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        footer p {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        footer p:last-child {
+            opacity: 0.5;
+            margin-top: 0.25rem;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+        }
+
+        .toast {
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            display: flex;
+            animation: fade-in-scale 0.3s ease-out;
+        }
+
+        .toast.loading {
+            background: var(--secondary);
+            color: var(--foreground);
+            border: 1px solid var(--border);
+        }
+
+        .toast.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .toast.info {
+            background: var(--secondary);
+            color: var(--foreground);
+            border: 1px solid var(--border);
+        }
+
+        @media (min-width: 640px) {
+            .modal {
+                border-radius: 24px;
+                margin-bottom: 2rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--muted-foreground);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Glow -->
+    <div class="bg-glow"></div>
+
+    <!-- Toast Container -->
+    <div class="toast-container">
+        <div class="toast" id="toast">
+            <span id="toastIcon"></span>
+            <span id="toastText"></span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">
+                    SS
+                    <div class="logo-dot" id="logoDot"></div>
+                </div>
+                <div class="logo-text">
+                    <h1>
+                        Smart Sweeper
+                        <svg class="sparkle" id="sparkle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                        </svg>
+                    </h1>
+                    <p>Control Panel v2.0</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                </button>
+                <button class="icon-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Connection Section -->
+        <section class="glass-card-glow connection-section animate-fade-in-up">
+            <div class="connection-header">
+                <div class="connection-status disconnected" id="connectionStatus">
+                    <div class="icon-wrapper">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="btStatusIcon">
+                            <path d="m17 17-5-5-5 5m10-10-5 5-5-5"/>
+                        </svg>
+                        <div class="live-dot"></div>
+                    </div>
+                    <span id="connectionText">Not Connected</span>
+                    <div class="signal-bars" id="signalBars" style="display: none;">
+                        <div class="signal-bar active" style="height: 8px;"></div>
+                        <div class="signal-bar active" style="height: 11px;"></div>
+                        <div class="signal-bar active" style="height: 14px;"></div>
+                        <div class="signal-bar active" style="height: 17px;"></div>
+                    </div>
+                </div>
+                <div class="battery-indicator high" id="batteryIndicator">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="7" width="16" height="10" rx="2" ry="2"/>
+                        <path d="M22 11v2"/>
+                        <path d="M6 11v2"/>
+                        <path d="M10 11v2"/>
+                    </svg>
+                    <span id="batteryLevel">78%</span>
+                </div>
+            </div>
+            <div class="bluetooth-toggle">
+                <div class="bluetooth-info">
+                    <div class="bluetooth-icon-wrapper" id="btIconWrapper">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m7 7 10 10-5 5V2l5 5L7 17"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p>Bluetooth</p>
+                        <span id="bluetoothText">Tap to connect</span>
+                    </div>
+                </div>
+                <div class="toggle-switch" id="bluetoothToggle" onclick="toggleBluetooth()"></div>
+            </div>
+        </section>
+
+        <!-- Live Sensor Data -->
+        <section class="animate-fade-in-up" style="animation-delay: 100ms;">
+            <h2 class="section-title">
+                <span class="live-indicator" id="liveIndicator"></span>
+                Live Sensor Data
+            </h2>
+            <div class="sensor-grid" id="sensorGrid">
+                <!-- Sensors will be populated by JS -->
+            </div>
+        </section>
+
+        <!-- Follow Mode -->
+        <section class="glass-card-glow follow-mode-section animate-fade-in-up" style="animation-delay: 200ms;">
+            <div class="follow-mode-glow" id="followGlow"></div>
+            <div class="follow-mode-header">
+                <div class="follow-mode-info">
+                    <div class="follow-mode-icon-wrapper">
+                        <div class="follow-mode-icon inactive" id="followModeIcon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                            </svg>
+                        </div>
+                        <div class="pulse-ring" id="pulseRing"></div>
+                        <svg class="radio-icon" id="radioIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                            <circle cx="12" cy="12" r="2"/>
+                            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+                        </svg>
+                    </div>
+                    <div class="follow-mode-text">
+                        <h3>Follow Mode</h3>
+                        <p id="followModeText">Tap to activate</p>
+                    </div>
+                </div>
+                <button class="play-btn inactive" id="followModeBtn" onclick="toggleFollowMode()" disabled>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" id="playIcon">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                </button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 1.25rem; position: relative;">
+                <div class="slider-container">
+                    <div class="slider-header">
+                        <span>Follow Distance</span>
+                        <span class="value disabled" id="distanceValue">1.5m</span>
+                    </div>
+                    <input type="range" class="slider" id="distanceSlider" min="0.5" max="3" step="0.5" value="1.5" disabled oninput="updateDistance(this.value)">
+                    <div class="slider-labels">
+                        <span>Close</span>
+                        <span>Far</span>
+                    </div>
+                </div>
+                <div class="slider-container">
+                    <div class="slider-header">
+                        <span>Follow Speed</span>
+                        <span class="value disabled" id="speedValue">50%</span>
+                    </div>
+                    <input type="range" class="slider" id="speedSlider" min="10" max="100" step="10" value="50" disabled oninput="updateSpeed(this.value)">
+                    <div class="slider-labels">
+                        <span>Slow</span>
+                        <span>Fast</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fatigue Monitor -->
+        <section class="glass-card fatigue-section animate-fade-in-up" id="fatigueSection" style="animation-delay: 300ms;">
+            <div class="fatigue-warning-overlay" id="fatigueOverlay"></div>
+            <div class="fatigue-header">
+                <div class="fatigue-info">
+                    <div class="fatigue-icon low" id="fatigueIcon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                    </div>
+                    <div class="fatigue-text">
+                        <h3>Fatigue Monitor</h3>
+                        <div class="fatigue-status low" id="fatigueStatus">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="fatigueStatusIcon">
+                                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                                <polyline points="16 7 22 7 22 13"/>
+                            </svg>
+                            <span id="fatigueStatusText">Low Fatigue</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="fatigue-warning-icon" id="fatigueWarningIcon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                        <path d="M12 9v4"/>
+                        <path d="M12 17h.01"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>Fatigue Level</span>
+                    <span class="low" id="fatigueLevel">25%</span>
+                </div>
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar">
+                        <div class="progress-fill low" id="fatigueFill" style="width: 25%;"></div>
+                    </div>
+                    <div class="progress-glow" id="fatigueGlow" style="width: 25%; background: var(--success);"></div>
+                </div>
+            </div>
+            <div class="fatigue-stats">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(45, 200, 170, 0.1);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="stat-label">Work Time</p>
+                        <p class="stat-value" id="workTime">2h 25m</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(236, 72, 153, 0.1);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2" id="heartIcon">
+                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="stat-label">Heart Rate</p>
+                        <p class="stat-value" id="heartRate">-- BPM</p>
+                    </div>
+                </div>
+            </div>
+            <div class="fatigue-recommendation" id="fatigueRecommendation"></div>
+        </section>
+
+        <!-- Quick Status -->
+        <section class="animate-fade-in-up" style="animation-delay: 400ms;">
+            <h2 class="section-title">Quick Status</h2>
+            <div class="quick-stats">
+                <div class="glass-card status-card">
+                    <div class="status-card-icon warning">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 6h18"/>
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="label">Waste Capacity</p>
+                        <p class="value warning">65<span class="unit">%</span></p>
+                    </div>
+                </div>
+                <div class="glass-card status-card">
+                    <div class="status-card-icon info">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m5 12 7-7 7 7"/>
+                            <path d="M12 19V5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="label">Distance Today</p>
+                        <p class="value info">2.4<span class="unit">km</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features & Controls -->
+        <section class="animate-fade-in-up" style="animation-delay: 500ms;">
+            <h2 class="section-title">Features & Controls</h2>
+            <div class="features-list" id="featuresList">
+                <!-- Features will be populated by JS -->
+            </div>
+        </section>
+
+        <footer>
+            <p>Smart Sweeper SS-1 • Firmware v2.1.4</p>
+            <p>© 2024 Smart Sweeper Technologies</p>
+        </footer>
+    </main>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="feature-icon" id="modalIcon"></div>
+                <h2 id="modalTitle"></h2>
+            </div>
+            <div class="modal-content" id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ========== STATE ==========
+        let isConnected = false;
+        let isFollowing = false;
+        let batteryLevel = 78;
+        let fatigueLevel = 25;
+        let workMinutes = 145;
+        let heartRate = 72;
+
+        // Sensor data
+        let sensorData = {
+            temperature: 24,
+            humidity: 45,
+            motorRpm: 0,
+            heading: 127,
+            signalStrength: 85,
+            powerDraw: 12,
+            gps: false,
+            airQuality: 72
+        };
+
+        // ========== SENSORS ==========
+        const sensors = [
+            { id: 'temperature', label: 'Temperature', icon: 'thermometer', unit: '°C', getColor: (v) => v > 35 ? 'destructive' : v > 28 ? 'warning' : 'cyan' },
+            { id: 'humidity', label: 'Humidity', icon: 'droplets', unit: '%', getColor: () => 'info' },
+            { id: 'motorRpm', label: 'Motor RPM', icon: 'gauge', unit: '', getColor: (v) => v > 2000 ? 'warning' : 'primary' },
+            { id: 'heading', label: 'Heading', icon: 'compass', unit: '°', getColor: () => 'accent' },
+            { id: 'signalStrength', label: 'Signal', icon: 'wifi', unit: '%', getColor: (v) => v > 70 ? 'success' : 'warning' },
+            { id: 'powerDraw', label: 'Power', icon: 'zap', unit: 'W', getColor: () => 'orange' },
+            { id: 'gps', label: 'GPS', icon: 'map-pin', unit: '', getColor: () => 'pink', isBoolean: true },
+            { id: 'airQuality', label: 'Air Quality', icon: 'wind', unit: '', getColor: (v) => v > 70 ? 'success' : v > 40 ? 'warning' : 'destructive' }
+        ];
+
+        const sensorIcons = {
+            thermometer: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
+            droplets: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>',
+            gauge: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+            compass: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+            wifi: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13a10 10 0 0 1 14 0"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 20 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>',
+            zap: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+            'map-pin': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+            wind: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>'
+        };
+
+        const colorMap = {
+            primary: { bg: 'rgba(45, 200, 170, 0.1)', text: 'hsl(168, 84%, 45%)' },
+            cyan: { bg: 'rgba(6, 182, 212, 0.1)', text: 'hsl(185, 85%, 50%)' },
+            info: { bg: 'rgba(56, 189, 248, 0.1)', text: 'hsl(200, 85%, 55%)' },
+            accent: { bg: 'rgba(139, 92, 246, 0.1)', text: 'hsl(260, 70%, 60%)' },
+            success: { bg: 'rgba(34, 197, 94, 0.1)', text: 'hsl(152, 75%, 45%)' },
+            warning: { bg: 'rgba(251, 191, 36, 0.1)', text: 'hsl(42, 95%, 55%)' },
+            orange: { bg: 'rgba(251, 146, 60, 0.1)', text: 'hsl(25, 95%, 55%)' },
+            pink: { bg: 'rgba(236, 72, 153, 0.1)', text: 'hsl(330, 85%, 60%)' },
+            destructive: { bg: 'rgba(239, 68, 68, 0.1)', text: 'hsl(0, 75%, 55%)' }
+        };
+
+        function renderSensors() {
+            const grid = document.getElementById('sensorGrid');
+            grid.innerHTML = sensors.map((sensor, i) => {
+                const value = isConnected ? 
+                    (sensor.isBoolean ? (sensorData[sensor.id] ? 'Active' : 'Off') : sensorData[sensor.id] + sensor.unit) 
+                    : '--';
+                const color = sensor.getColor(sensorData[sensor.id]);
+                const colors = colorMap[color];
+                return `
+                    <div class="glass-card sensor-card animate-fade-in-scale" style="animation-delay: ${i * 50}ms;">
+                        <div class="sensor-icon" style="background: ${colors.bg}; color: ${colors.text};">
+                            ${sensorIcons[sensor.icon]}
+                        </div>
+                        <span class="sensor-label">${sensor.label}</span>
+                        <span class="sensor-value" style="color: ${colors.text};">${value}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ========== FEATURES ==========
+        const features = [
+            { id: 'handle', title: 'Ergonomic Handle', desc: 'Adjustable height & angle', status: 'Height: 100cm', statusColor: 'success', icon: 'grip' },
+            { id: 'waste', title: 'Waste Divider', desc: 'Smart compartment system', status: '3 compartments active', statusColor: 'primary', icon: 'trash' },
+            { id: 'bucket', title: 'Spill-Proof Dock', desc: 'Secure bucket mounting', status: 'Locked & Sealed', statusColor: 'success', icon: 'droplets' },
+            { id: 'lift', title: 'Gravity Assist Tray', desc: 'Effortless lifting mechanism', status: 'Assist: 70%', statusColor: 'primary', icon: 'arrow-up' },
+            { id: 'tools', title: 'Tool Slots', desc: 'Integrated equipment storage', status: '3/4 slots occupied', statusColor: 'muted', icon: 'wrench' },
+            { id: 'seat', title: 'Rest Seat', desc: 'Foldable comfort station', status: 'Folded', statusColor: 'muted', icon: 'armchair' },
+            { id: 'safety', title: 'Safety Kit', desc: 'Emergency supplies compartment', status: '1 item low', statusColor: 'warning', icon: 'shield' }
+        ];
+
+        const featureIcons = {
+            grip: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>',
+            trash: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+            droplets: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>',
+            'arrow-up': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',
+            wrench: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+            armchair: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 11v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>',
+            shield: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+        };
+
+        function renderFeatures() {
+            const list = document.getElementById('featuresList');
+            list.innerHTML = features.map((f, i) => `
+                <div class="glass-card feature-card animate-fade-in-up" style="animation-delay: ${500 + i * 50}ms;" onclick="openModal('${f.id}')">
+                    <div class="feature-icon">${featureIcons[f.icon]}</div>
+                    <div class="feature-content">
+                        <p class="feature-title">${f.title}</p>
+                        <p class="feature-desc">${f.desc}</p>
+                        <p class="feature-status ${f.statusColor}">${f.status}</p>
+                    </div>
+                    <div class="feature-arrow">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m9 18 6-6-6-6"/>
+                        </svg>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== TOAST ==========
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastText');
+            
+            const icons = {
+                loading: '<svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
+                success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+                info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+            };
+            
+            icon.innerHTML = icons[type] || icons.info;
+            text.textContent = message;
+            toast.className = `toast show ${type}`;
+            
+            if (type !== 'loading') {
+                setTimeout(() => { toast.className = 'toast'; }, 3000);
+            }
+        }
+
+        // ========== BLUETOOTH ==========
+        function toggleBluetooth() {
+            if (!isConnected) {
+                showToast('Connecting to Smart Sweeper...', 'loading');
+                setTimeout(() => {
+                    isConnected = true;
+                    sensorData.gps = true;
+                    updateConnectionUI();
+                    renderSensors();
+                    showToast('Connected to Smart Sweeper SS-1', 'success');
+                    startDataSimulation();
+                }, 1500);
+            } else {
+                isConnected = false;
+                isFollowing = false;
+                sensorData.gps = false;
+                updateConnectionUI();
+                updateFollowModeUI();
+                renderSensors();
+                showToast('Disconnected from device', 'info');
+            }
+        }
+
+        function updateConnectionUI() {
+            const toggle = document.getElementById('bluetoothToggle');
+            const status = document.getElementById('connectionStatus');
+            const text = document.getElementById('connectionText');
+            const btText = document.getElementById('bluetoothText');
+            const signals = document.getElementById('signalBars');
+            const heartRateEl = document.getElementById('heartRate');
+            const followBtn = document.getElementById('followModeBtn');
+            const distSlider = document.getElementById('distanceSlider');
+            const speedSlider = document.getElementById('speedSlider');
+            const distValue = document.getElementById('distanceValue');
+            const speedValue = document.getElementById('speedValue');
+            const btIcon = document.getElementById('btIconWrapper');
+            const logoDot = document.getElementById('logoDot');
+            const sparkle = document.getElementById('sparkle');
+            const liveIndicator = document.getElementById('liveIndicator');
+            const heartIcon = document.getElementById('heartIcon');
+
+            if (isConnected) {
+                toggle.classList.add('active');
+                status.classList.remove('disconnected');
+                status.classList.add('connected');
+                text.textContent = 'Smart Sweeper';
+                btText.textContent = 'Tap to disconnect';
+                signals.style.display = 'flex';
+                heartRateEl.textContent = heartRate + ' BPM';
+                followBtn.disabled = false;
+                distSlider.disabled = false;
+                speedSlider.disabled = false;
+                distValue.classList.remove('disabled');
+                speedValue.classList.remove('disabled');
+                btIcon.classList.add('active');
+                logoDot.classList.add('active');
+                sparkle.classList.add('active');
+                liveIndicator.classList.add('active');
+                heartIcon.classList.add('animate-heartbeat');
+            } else {
+                toggle.classList.remove('active');
+                status.classList.add('disconnected');
+                status.classList.remove('connected');
+                text.textContent = 'Not Connected';
+                btText.textContent = 'Tap to connect';
+                signals.style.display = 'none';
+                heartRateEl.textContent = '-- BPM';
+                followBtn.disabled = true;
+                distSlider.disabled = true;
+                speedSlider.disabled = true;
+                distValue.classList.add('disabled');
+                speedValue.classList.add('disabled');
+                btIcon.classList.remove('active');
+                logoDot.classList.remove('active');
+                sparkle.classList.remove('active');
+                liveIndicator.classList.remove('active');
+                heartIcon.classList.remove('animate-heartbeat');
+            }
+        }
+
+        // ========== FOLLOW MODE ==========
+        function toggleFollowMode() {
+            if (!isConnected) return;
+            isFollowing = !isFollowing;
+            updateFollowModeUI();
+        }
+
+        function updateFollowModeUI() {
+            const icon = document.getElementById('followModeIcon');
+            const btn = document.getElementById('followModeBtn');
+            const text = document.getElementById('followModeText');
+            const playIcon = document.getElementById('playIcon');
+            const pulseRing = document.getElementById('pulseRing');
+            const radioIcon = document.getElementById('radioIcon');
+            const glow = document.getElementById('followGlow');
+
+            if (isFollowing) {
+                icon.classList.remove('inactive');
+                icon.classList.add('active');
+                btn.classList.remove('inactive');
+                btn.classList.add('active');
+                text.textContent = 'Actively tracking your position';
+                text.classList.add('active');
+                playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+                pulseRing.classList.add('active');
+                radioIcon.classList.add('active');
+                glow.classList.add('active');
+            } else {
+                icon.classList.add('inactive');
+                icon.classList.remove('active');
+                btn.classList.add('inactive');
+                btn.classList.remove('active');
+                text.textContent = 'Tap to activate';
+                text.classList.remove('active');
+                playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+                pulseRing.classList.remove('active');
+                radioIcon.classList.remove('active');
+                glow.classList.remove('active');
+            }
+        }
+
+        function updateDistance(value) {
+            document.getElementById('distanceValue').textContent = value + 'm';
+        }
+
+        function updateSpeed(value) {
+            document.getElementById('speedValue').textContent = value + '%';
+        }
+
+        // ========== FATIGUE ==========
+        function updateFatigueUI() {
+            const icon = document.getElementById('fatigueIcon');
+            const status = document.getElementById('fatigueStatus');
+            const statusText = document.getElementById('fatigueStatusText');
+            const statusIcon = document.getElementById('fatigueStatusIcon');
+            const level = document.getElementById('fatigueLevel');
+            const fill = document.getElementById('fatigueFill');
+            const glow = document.getElementById('fatigueGlow');
+            const overlay = document.getElementById('fatigueOverlay');
+            const warning = document.getElementById('fatigueWarningIcon');
+            const section = document.getElementById('fatigueSection');
+            const recommendation = document.getElementById('fatigueRecommendation');
+
+            let fatigueClass = 'low';
+            let statusLabel = 'Low Fatigue';
+            let statusIconSvg = '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>';
+            let glowColor = 'var(--success)';
+
+            if (fatigueLevel >= 60) {
+                fatigueClass = 'high';
+                statusLabel = 'High - Rest Now';
+                statusIconSvg = '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>';
+                glowColor = 'var(--destructive)';
+                overlay.classList.add('active');
+                warning.classList.add('active');
+                section.classList.add('warning');
+                recommendation.className = 'fatigue-recommendation high';
+                recommendation.textContent = '⚠️ Immediately take a 15-minute break';
+            } else if (fatigueLevel >= 30) {
+                fatigueClass = 'moderate';
+                statusLabel = 'Moderate';
+                statusIconSvg = '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" x2="6" y1="1" y2="4"/><line x1="10" x2="10" y1="1" y2="4"/><line x1="14" x2="14" y1="1" y2="4"/>';
+                glowColor = 'var(--warning)';
+                overlay.classList.remove('active');
+                warning.classList.remove('active');
+                section.classList.remove('warning');
+                recommendation.className = 'fatigue-recommendation moderate';
+                recommendation.textContent = '💡 Consider taking a short break soon';
+            } else {
+                overlay.classList.remove('active');
+                warning.classList.remove('active');
+                section.classList.remove('warning');
+                recommendation.className = 'fatigue-recommendation';
+            }
+
+            icon.className = `fatigue-icon ${fatigueClass}`;
+            status.className = `fatigue-status ${fatigueClass}`;
+            statusText.textContent = statusLabel;
+            statusIcon.innerHTML = statusIconSvg;
+            level.textContent = Math.round(fatigueLevel) + '%';
+            level.className = fatigueClass;
+            fill.style.width = fatigueLevel + '%';
+            fill.className = `progress-fill ${fatigueClass}`;
+            glow.style.width = fatigueLevel + '%';
+            glow.style.background = glowColor;
+        }
+
+        // ========== DATA SIMULATION ==========
+        function startDataSimulation() {
+            setInterval(() => {
+                if (!isConnected) return;
+                
+                // Update sensor data
+                sensorData.temperature = Math.round((sensorData.temperature + (Math.random() - 0.5) * 0.5) * 10) / 10;
+                sensorData.humidity = Math.min(100, Math.max(0, sensorData.humidity + Math.round((Math.random() - 0.5) * 2)));
+                sensorData.motorRpm = isFollowing ? Math.max(500, sensorData.motorRpm + Math.round((Math.random() - 0.5) * 100)) : 0;
+                sensorData.heading = (sensorData.heading + Math.round((Math.random() - 0.5) * 5) + 360) % 360;
+                sensorData.signalStrength = Math.min(100, Math.max(60, sensorData.signalStrength + Math.round((Math.random() - 0.5) * 5)));
+                sensorData.powerDraw = Math.max(5, Math.round((sensorData.powerDraw + (Math.random() - 0.5) * 2) * 10) / 10);
+                sensorData.airQuality = Math.min(100, Math.max(0, sensorData.airQuality + Math.round((Math.random() - 0.5) * 3)));
+                
+                // Update fatigue and heart rate
+                fatigueLevel = Math.min(100, fatigueLevel + Math.random() * 0.3);
+                heartRate = Math.round(heartRate + (Math.random() - 0.5) * 4);
+                heartRate = Math.max(60, Math.min(120, heartRate));
+                
+                renderSensors();
+                updateFatigueUI();
+                document.getElementById('heartRate').textContent = heartRate + ' BPM';
+            }, 2000);
+        }
+
+        // ========== MODAL ==========
+        const modalContent = {
+            handle: {
+                title: 'Ergonomic Handle',
+                icon: featureIcons.grip,
+                content: `
+                    <div class="slider-container">
+                        <div class="slider-header"><span>Handle Height</span><span class="value" id="handleHeight">100 cm</span></div>
+                        <input type="range" class="slider" min="80" max="120" step="5" value="100" oninput="document.getElementById('handleHeight').textContent = this.value + ' cm'">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-header"><span>Handle Angle</span><span class="value" id="handleAngle">0°</span></div>
+                        <input type="range" class="slider" min="-15" max="15" step="5" value="0" oninput="document.getElementById('handleAngle').textContent = this.value + '°'">
+                    </div>
+                    <div class="modal-status success">Ergonomic position detected ✓</div>
+                `
+            },
+            waste: {
+                title: 'Waste Divider',
+                icon: featureIcons.trash,
+                content: `
+                    <div class="compartment-item"><div style="display:flex;align-items:center;"><div class="dot primary"></div>Recyclable</div><span style="font-weight:600;">45%</span></div>
+                    <div class="compartment-item"><div style="display:flex;align-items:center;"><div class="dot success"></div>Organic</div><span style="font-weight:600;">30%</span></div>
+                    <div class="compartment-item"><div style="display:flex;align-items:center;"><div class="dot muted"></div>General</div><span style="font-weight:600;">25%</span></div>
+                    <p class="modal-note">Auto-sorting enabled • Capacity updated in real-time</p>
+                `
+            },
+            bucket: {
+                title: 'Spill-Proof Dock',
+                icon: featureIcons.droplets,
+                content: `
+                    <div class="modal-row"><div class="modal-row-info"><p>Dock Lock</p><span>Secure bucket in place</span></div><div class="toggle-switch active" onclick="this.classList.toggle('active')"></div></div>
+                    <div class="modal-row"><div class="modal-row-info"><p>Spill Guard</p><span>Active spillage prevention</span></div><div class="toggle-switch active" onclick="this.classList.toggle('active')"></div></div>
+                    <div class="modal-status success">Fully secured</div>
+                `
+            },
+            lift: {
+                title: 'Gravity Assist Tray',
+                icon: featureIcons['arrow-up'],
+                content: `
+                    <div class="slider-container">
+                        <div class="slider-header"><span>Gravity Assist Level</span><span class="value" id="assistLevel">70%</span></div>
+                        <input type="range" class="slider" min="0" max="100" value="70" oninput="document.getElementById('assistLevel').textContent = this.value + '%'">
+                    </div>
+                    <div class="modal-row"><div class="modal-row-info"><p>Auto Lift</p><span>Lift when approaching bins</span></div><div class="toggle-switch active" onclick="this.classList.toggle('active')"></div></div>
+                    <p class="modal-note">Reduces lifting effort by up to 80%</p>
+                `
+            },
+            tools: {
+                title: 'Tool Slots',
+                icon: featureIcons.wrench,
+                content: `
+                    <div class="tool-grid">
+                        <div class="tool-slot filled"><span>Slot 1</span><p>Broom</p></div>
+                        <div class="tool-slot filled"><span>Slot 2</span><p>Dustpan</p></div>
+                        <div class="tool-slot empty"><span>Slot 3</span><p>Empty</p></div>
+                        <div class="tool-slot filled"><span>Slot 4</span><p>Scraper</p></div>
+                    </div>
+                    <p class="modal-note">3 of 4 slots occupied</p>
+                `
+            },
+            seat: {
+                title: 'Rest Seat',
+                icon: featureIcons.armchair,
+                content: `
+                    <div class="modal-row"><div class="modal-row-info"><p>Deploy Seat</p><span id="seatStatusText">Seat is folded</span></div><div class="toggle-switch" id="seatToggle" onclick="toggleSeat(this)"></div></div>
+                    <div id="seatSlider" style="display:none;">
+                        <div class="slider-container">
+                            <div class="slider-header"><span>Back Support</span><span class="value" id="backSupport">50%</span></div>
+                            <input type="range" class="slider" min="0" max="100" value="50" oninput="document.getElementById('backSupport').textContent = this.value + '%'">
+                        </div>
+                    </div>
+                    <div class="modal-status neutral" id="seatStatus">Compact mode active</div>
+                `
+            },
+            safety: {
+                title: 'Safety Kit',
+                icon: featureIcons.shield,
+                content: `
+                    <div class="safety-item ok"><span>First Aid Kit</span><span>Full</span></div>
+                    <div class="safety-item ok"><span>Reflective Vest</span><span>Present</span></div>
+                    <div class="safety-item ok"><span>Gloves</span><span>2 pairs</span></div>
+                    <div class="safety-item ok"><span>Emergency Light</span><span>Charged</span></div>
+                    <div class="safety-item warning"><span>Hand Sanitizer</span><span>Low</span></div>
+                    <p class="modal-note">Last checked: Today, 8:30 AM</p>
+                `
+            }
+        };
+
+        function openModal(type) {
+            const data = modalContent[type];
+            document.getElementById('modalIcon').innerHTML = data.icon;
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalContent').innerHTML = data.content;
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function closeModal(event) {
+            if (event.target.id === 'modalOverlay') {
+                document.getElementById('modalOverlay').classList.remove('open');
+            }
+        }
+
+        function toggleSeat(toggle) {
+            toggle.classList.toggle('active');
+            const slider = document.getElementById('seatSlider');
+            const status = document.getElementById('seatStatus');
+            const statusText = document.getElementById('seatStatusText');
+            
+            if (toggle.classList.contains('active')) {
+                slider.style.display = 'block';
+                status.className = 'modal-status success';
+                status.textContent = 'Ready to rest • Max load: 120kg';
+                statusText.textContent = 'Seat is extended';
+            } else {
+                slider.style.display = 'none';
+                status.className = 'modal-status neutral';
+                status.textContent = 'Compact mode active';
+                statusText.textContent = 'Seat is folded';
+            }
+        }
+
+        // ========== WORK TIME ==========
+        function formatTime(minutes) {
+            const hrs = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+        }
+
+        // ========== INIT ==========
+        document.getElementById('workTime').textContent = formatTime(workMinutes);
+        renderSensors();
+        renderFeatures();
+        updateConnectionUI();
+        updateFollowModeUI();
+        updateFatigueUI();
+    </script>
+</body>
+</html>
